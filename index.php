@@ -153,11 +153,6 @@ echo "<div id='tabs'>
   <option value='exact'>$EXACT</option>
   <option value='any'>$ANY_WORD</option>
 </select>
-<select id='search_range' title='$SEARCH_RANGE'>
-  <option value=0>$TEXT_ONLY</option>
-  <option value=1>$TEXT_PLUS_TITLES</option>
-  <option value=2>$TITLES_ONLY</option>
-</select>
 <button class='buttons' type='button' id='clear' title='$CLEAR_SEARCH_STRING'><span class='ui-icon ui-icon-close'></span></button>
 <select id='combobox'></select>
 <button class='buttons' type='button' id='search' title='$START_SEARCH'><span class='ui-icon ui-icon-arrowrefresh-1-n' id='search_status'></span></button>
@@ -172,6 +167,10 @@ echo "<div id='tabs'>
       <span class='ui-icon ui-icon-arrow-4-diag'></span>
     </button>
     <span class='coltitle' id='col0title'>$CONTENTS</span>
+      <div id='toc_search_wrap'>
+         <input type='text' id='toc_search' placeholder='Search in TOC' title='Search in table of contents' autocomplete='off'>
+         <div id='toc_search_results' class='hidden'></div>
+      </div>
     <a href='javascript:void(0)' class='colclose' id='col0close' title='$CLOSE_WINDOW'>
        <span class='ui-icon ui-icon-closethick'></span>
     </a>

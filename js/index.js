@@ -9,6 +9,264 @@ $('#' + active_column + 'hdr').css('border', 'solid darkblue 2px');
 coltxtsw(active_column).css('border', 'solid darkblue 2px');
 
 var colpaper_map = {'col1': 0, 'col2': 0, 'col3': 0, 'col4': 0};
+var toc_search_index = {};
+var toc_search_limit = 120;
+
+function normalize_toc_text(value) {
+   return (value || '').toLocaleLowerCase();
+}
+
+function escape_html(value) {
+   return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+}
+
+function toc_number_from_href(href) {
+   var match = /U(\d{1,3})_(\d{1,2})_(\d{1,3})/.exec(href || '');
+   if (!match) return '';
+   var paper = parseInt(match[1], 10);
+   var section = parseInt(match[2], 10);
+   var item = parseInt(match[3], 10);
+   if (paper === 0) return '';
+   if (section === 0) return '' + paper;
+   if (item === 0) return paper + '.' + section;
+   return paper + '.' + section + '.' + item;
+}
+
+function extract_toc_entry_number(title, href) {
+   var href_number = toc_number_from_href(href);
+   if (href_number) return href_number;
+   var match = (title || '').match(/^\s*(\d+(?:\.\d+)*)\b/);
+   return match ? match[1] : '';
+}
+
+function escape_regex(value) {
+   return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function strip_toc_leading_number(title, number) {
+   var text = (title || '').replace(/\s+/g, ' ').trim();
+   if (!text || !number) return text;
+
+   var variants = [number];
+   var number_parts = number.split('.');
+   if (number_parts.length > 1) {
+      variants.push(number_parts.slice(1).join('.'));
+      variants.push(number_parts[number_parts.length - 1]);
+   }
+
+   var seen = {};
+   variants = variants.filter(function(v) {
+      if (!v || seen[v]) return false;
+      seen[v] = true;
+      return true;
+   }).sort(function(a, b) { return b.length - a.length; });
+
+   variants.forEach(function(v) {
+      var re = new RegExp('^\\s*' + escape_regex(v) + '\\s*[.)-]?\\s+', 'u');
+      text = text.replace(re, '');
+   });
+
+   return text;
+}
+
+function highlight_toc_match(text, query) {
+   var source = text || '';
+   if (!query) return escape_html(source);
+   var q = query.trim();
+   if (!q) return escape_html(source);
+
+   var source_lc = source.toLocaleLowerCase();
+   var query_lc = q.toLocaleLowerCase();
+   var qlen = query_lc.length;
+   if (!qlen) return escape_html(source);
+
+   var out = '';
+   var start = 0;
+   while (start < source.length) {
+      var hit = source_lc.indexOf(query_lc, start);
+      if (hit === -1) {
+         out += escape_html(source.slice(start));
+         break;
+      }
+      out += escape_html(source.slice(start, hit));
+      out += '<mark class="toc_search_hit">' + escape_html(source.slice(hit, hit + qlen)) + '</mark>';
+      start = hit + qlen;
+   }
+   return out;
+}
+
+function hide_toc_search_results() {
+   $('#toc_search_results').addClass('hidden').empty();
+}
+
+function is_toc_search_active() {
+   return document.activeElement === $('#toc_search').get(0);
+}
+
+function build_toc_search_index(col) {
+   var $toc_container = $('#' + col + 'toc');
+   var $toc = $toc_container.find('.toc').first();
+   var entries = [];
+
+   if ($toc.length === 0) {
+      toc_search_index[col] = entries;
+      return;
+   }
+
+   $toc.find('li').each(function() {
+      var $li = $(this);
+      var $a = $li.children('a').first();
+      if ($a.length === 0) return;
+
+      var title = $a.text().replace(/\s+/g, ' ').trim();
+      var href = $a.attr('href') || '';
+      if (!title || !href) return;
+
+      var author = $('<div/>').html($li.attr('title') || '').text().replace(/\s+/g, ' ').trim();
+      var number = extract_toc_entry_number(title, href);
+      var context_parts = $li.parentsUntil($toc, 'li').map(function() {
+         return $(this).children('a').first().text().replace(/\s+/g, ' ').trim();
+      }).get().reverse().filter(function(v) { return v !== ''; });
+
+      entries.push({
+         col: col,
+         href: href,
+         title: title,
+         number: number,
+         author: author,
+         context: context_parts.join(' > '),
+         search_title: normalize_toc_text(title),
+         search_number: normalize_toc_text(number),
+         search_author: normalize_toc_text(author)
+      });
+   });
+
+   toc_search_index[col] = entries;
+}
+
+function focus_toc_result(col, href) {
+   var $toc_container = $('#' + col + 'toc');
+   var $toc = $toc_container.find('.toc').first();
+   if ($toc.length === 0) return;
+
+   var $target = $toc.find('a').filter(function() {
+      return $(this).attr('href') === href;
+   }).first();
+   if ($target.length === 0) return;
+
+   $toc.bonsai('expandTo', $target.closest('li'));
+   $toc.find('a.toc-search-focus').removeClass('toc-search-focus');
+   $target.addClass('toc-search-focus');
+   setTimeout(function() { $target.removeClass('toc-search-focus'); }, 1600);
+   $toc_container.scrollTo($target, get_delay());
+   $target.trigger('click');
+}
+
+function render_toc_search_results() {
+   if (!is_toc_search_active()) {
+      hide_toc_search_results();
+      return;
+   }
+
+   if ($('#col0hdr').hasClass('hidden')) {
+      hide_toc_search_results();
+      return;
+   }
+
+   var query = $('#toc_search').val().trim();
+   if (!query) {
+      hide_toc_search_results();
+      return;
+   }
+
+   if (!active_column) {
+      hide_toc_search_results();
+      return;
+   }
+
+   if (!toc_search_index[active_column]) {
+      build_toc_search_index(active_column);
+   }
+
+   var entries = toc_search_index[active_column] || [];
+   var query_lc = normalize_toc_text(query);
+   var results = entries.filter(function(entry) {
+      return entry.search_title.indexOf(query_lc) !== -1
+         || entry.search_number.indexOf(query_lc) !== -1
+         || entry.search_author.indexOf(query_lc) !== -1;
+   });
+
+   if (results.length === 0) {
+      $('#toc_search_results').html('<div class="toc_search_empty">No matches found</div>').removeClass('hidden');
+      return;
+   }
+
+   var limited = results.slice(0, toc_search_limit);
+   var html = ['<ul class="toc_search_list">'];
+   limited.forEach(function(entry) {
+      var title_display = strip_toc_leading_number(entry.title, entry.number) || entry.title;
+      var number_html = entry.number ? '<span class="toc_search_number">' + highlight_toc_match(entry.number, query) + '</span>' : '';
+      var author_html = entry.author ? '<div class="toc_search_meta">' + highlight_toc_match(entry.author, query) + '</div>' : '';
+      var context_html = entry.context ? '<div class="toc_search_context">' + escape_html(entry.context) + '</div>' : '';
+      html.push(
+         '<li class="toc_search_item">'
+         + '<a class="toc_search_link" href="javascript:void(0)" data-col="' + entry.col + '" data-href="' + entry.href + '">'
+         + '<div class="toc_search_main">' + number_html + '<span class="toc_search_title">' + highlight_toc_match(title_display, query) + '</span></div>'
+         + author_html
+         + context_html
+         + '</a>'
+         + '</li>'
+      );
+   });
+   html.push('</ul>');
+
+   if (results.length > toc_search_limit) {
+      html.push('<div class="toc_search_more">Showing first ' + toc_search_limit + ' matches</div>');
+   }
+
+   $('#toc_search_results').html(html.join('')).removeClass('hidden');
+   $('#toc_search_results').css('resize', 'horizontal');
+}
+
+$('#toc_search').on('input', function() {
+   render_toc_search_results();
+});
+
+$('#toc_search').on('focus', function() {
+   if ($(this).val().trim()) render_toc_search_results();
+});
+
+$('#toc_search').on('keydown', function(event) {
+   if (event.which === 27) {
+      hide_toc_search_results();
+      return;
+   }
+   if (event.which === 13) {
+      var $first = $('#toc_search_results .toc_search_link').first();
+      if ($first.length) {
+         event.preventDefault();
+         $first.trigger('click');
+      }
+   }
+});
+
+$(document).on('mousedown', function(event) {
+   if ($(event.target).closest('#toc_search_wrap').length === 0) hide_toc_search_results();
+});
+
+$('#toc_search_results').on('click', '.toc_search_link', function(event) {
+   event.preventDefault();
+   var col = $(this).data('col') || active_column;
+   var href = $(this).data('href');
+   if (!href) return;
+   hide_toc_search_results();
+   focus_toc_result(col, href);
+});
 
 $('.scrollable').scrollSync();
 
@@ -106,6 +364,7 @@ $('.coltxtsw').on('click', function() {
    $(this).css('border', 'solid darkblue 2px');
    $('#max_width').click();
    refresh_scrollsync_toggle_visibility();
+   render_toc_search_results();
 });
 
 //Параллельная подсветка заголовков колонок и кнопок управления
@@ -139,6 +398,8 @@ $('.colmod').selectmenu({
          var toc = $(this).find('.toc');
          toc.bonsai();
          $('#' + col + 'title').html(toc.find('.U' + paper + '_0_1').html());
+         build_toc_search_index(col);
+         if (col == active_column) render_toc_search_results();
          localStorage.setItem(col + 'mod', mod_idx);
          if (!$('#tooltips').is(':checked')) { $(document).tooltip('option', 'disabled', true); }
       });
@@ -172,7 +433,9 @@ $('.coltxt').each(function() {
       var toc = $(this).find('.toc');
       toc.bonsai();
       $('#' + col + 'title').html(toc.find('.U' + paper + '_0_1').html());
+      build_toc_search_index(col);
       if (active_column == col) $(toc_id).removeClass('hidden');
+      if (active_column == col) render_toc_search_results();
       if (!$('#tooltips').is(':checked')) { $(document).tooltip('option', 'disabled', true); }
    });
 });
@@ -191,7 +454,7 @@ function getSearchHistory(){
    availableHistory = Array.isArray(availableHistory) == true ? availableHistory : [];
    availableHistory = availableHistory.map(function(value){
       if (!Array.isArray(value)) { //для ранее сохраненных элементов истории возвращаем массив с предустановленной строкой параметров
-         return [value,'?p=0&m=all&r=0&i=1&t='+encodeURIComponent(value)];
+         return [value,'?p=0&m=all&i=1&t='+encodeURIComponent(value)];
       } else {
          return value;
       }
@@ -212,13 +475,11 @@ function GetSearchOptionsQuerySrt(text){
    var mod_idx      = $('#' + active_column + 'mod').val();
    var encode_text  = encodeURIComponent(text);
    var search_part  = '&search_part='  + $('#search_part').val();
-   var search_range = '&search_range=' + $('#search_range').val();
    var search_mode  = $('#search_mode').val();
-   var ajax_search_req = "search_" + search_mode + ".php" + "?text=" + encode_text + "&mod_idx=" + mod_idx + "&ic=" + ic + search_part + search_range;
+   var ajax_search_req = "search_" + search_mode + ".php" + "?text=" + encode_text + "&mod_idx=" + mod_idx + "&ic=" + ic + search_part;
    var url_search_req  = ''
    + '?p=' + $('#search_part').val()        //в какой части ищем
    + '&m=' + search_mode                    //режим (все слова, точный, любое слово)
-   + '&r=' + $('#search_range').val()       //где ищем (текст, заголовки)
    + '&l=' + mod_idx                        //номер текста (mod_idx)
    + '&i=' + ic                             //регистрозависимость
    + '&t=' + encode_text;                   //текст, который ищем
@@ -233,7 +494,6 @@ function SetSearchOptions(queryString){
    let params = new URLSearchParams(queryString);
    var p = parseInt(params.get("p")); // search_part
    var m = params.get("m");           // search_mode
-   var r = parseInt(params.get("r")); // search_range
    var l = parseInt(params.get("l")); // text (mod_idx)
    ic    = parseInt(params.get("i")); // ic
    var t = decodeURIComponent(params.get("t"));// search_text
@@ -241,7 +501,6 @@ function SetSearchOptions(queryString){
    //Валидация значений
    p = p>=0 && p<5 ? p : 0;
    m = m == 'all' || m == 'exact' || m == 'any' ? m : 'all';
-   r = r>=0 && r<3 ? r : 0;
    ic = ic == 0 || ic == 1 ? ic : 1;
    l = $('#col1mod option[value=' + l + ']').length == 1 ? l : 1;     //Пусть l=23. Тогда $('#col1mod option[value=23]').length вернет 1, если в списке есть текст с таким номером. Иначе при любом другом варианте установим первый текст.
 
@@ -261,19 +520,19 @@ function SetSearchOptions(queryString){
       var toc = $(this).find('.toc');
       toc.bonsai();
       $('#' + col + 'title').html(toc.find('.U' + paper + '_0_1').html());
+      build_toc_search_index(col);
+      if (col == active_column) render_toc_search_results();
       localStorage.setItem(col + 'mod', mod_idx);
       if (!$('#tooltips').is(':checked')) { $(document).tooltip('option', 'disabled', true); }
    });
 
    $('#search_part').val(p).selectmenu('refresh');
    $('#search_mode').val(m).selectmenu('refresh');
-   $('#search_range').val(r).selectmenu('refresh');
    $('#search_text').val(t);
 };
 
 $('#search_part').selectmenu({change: function() { $('#search_text').focus(); }, width: 140});
 $('#search_mode').selectmenu({change: function() { $('#search_text').focus(); }, width: 140});
-$('#search_range').selectmenu({change: function() { $('#search_text').focus(); }, width: 180});
 
 $(document).tooltip({ content: function () { return this.getAttribute("title"); }, }); /* this enables html in tooltips */
 $('#tooltips').change(function() {
@@ -696,6 +955,7 @@ function toggle_active_column(col) {
       $('.colclose').removeClass('hidden');
    $('#max_width').click();
    refresh_scrollsync_toggle_visibility();
+   render_toc_search_results();
 }
 
 function load_notes(mod_idx) {
