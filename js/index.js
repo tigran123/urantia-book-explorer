@@ -12,19 +12,58 @@ var colpaper_map = {'col1': 0, 'col2': 0, 'col3': 0, 'col4': 0};
 
 $('.scrollable').scrollSync();
 
-if (!$('#scrollsync').is(':checked')) $('.coltxt').removeClass('scrollable');
+function get_visible_text_headers() {
+   return $('.txthdr').filter(function() {
+      return !$(this).hasClass('hidden');
+   });
+}
 
-$('#scrollsync').change(function() {
-   if ($(this).is(':checked')) {
+function refresh_scrollsync_toggle_visibility() {
+   $('.txthdr .scrollsync-edge-left, .txthdr .scrollsync-edge-right').addClass('hidden');
+
+   var $visible_text_headers = get_visible_text_headers();
+   var count = $visible_text_headers.length;
+   if (count < 2) return;
+
+   $visible_text_headers.each(function(idx) {
+      var $hdr = $(this);
+      if (idx > 0) {
+         $hdr.find('.scrollsync-edge-left').removeClass('hidden');
+      }
+      if (idx < count - 1) {
+         $hdr.find('.scrollsync-edge-right').removeClass('hidden');
+      }
+   });
+}
+
+function set_scrollsync(enabled) {
+   var is_enabled = enabled ? 1 : 0;
+   $('#scrollsync').prop('checked', is_enabled == 1);
+   $('.scrollsync-edge-toggle')
+      .removeClass('sync-on sync-off')
+      .addClass(is_enabled == 1 ? 'sync-on' : 'sync-off')
+      .attr('aria-pressed', is_enabled == 1 ? 'true' : 'false');
+   if (is_enabled == 1) {
       $('.coltxt').addClass('scrollable');
       document.cookie = 'scrollsync=1; expires=Fri, 31 Dec 9999 23:59:59 GMT';
    } else {
       $('.coltxt').removeClass('scrollable');
       document.cookie = 'scrollsync=0; expires=Fri, 31 Dec 9999 23:59:59 GMT';
    }
+}
+
+set_scrollsync($('#scrollsync').is(':checked'));
+refresh_scrollsync_toggle_visibility();
+
+$('#scrollsync').change(function() { set_scrollsync($(this).is(':checked')); });
+$('.txthdr').on('click', '.scrollsync-edge-toggle', function(e) {
+   e.preventDefault();
+   set_scrollsync(!$('#scrollsync').is(':checked'));
 });
 
 $('.buttons').button();
+set_scrollsync($('#scrollsync').is(':checked'));
+refresh_scrollsync_toggle_visibility();
 
 $('#tabs').tabs({
    activate: function(event, ui) {
@@ -66,6 +105,7 @@ $('.coltxtsw').on('click', function() {
    $('#' + col + 'hdr').css('border', 'solid darkblue 2px');
    $(this).css('border', 'solid darkblue 2px');
    $('#max_width').click();
+   refresh_scrollsync_toggle_visibility();
 });
 
 //Параллельная подсветка заголовков колонок и кнопок управления
@@ -378,13 +418,54 @@ $('#ts').selectmenu({
 
 $('#ts').val(ts).selectmenu('refresh');
 
-$('#language').selectmenu({
+function render_lang_option(icon, name, icon_only) {
+   var $content = $('<span>').addClass('lang-option');
+   $content.append(
+      $('<img>')
+         .addClass('lang-option-icon')
+         .attr('src', icon)
+         .attr('alt', name)
+   );
+   if (!icon_only) {
+      $content.append($('<span>').addClass('lang-option-name').text(name));
+   }
+   return $content;
+}
+
+function render_compact_lang_flag() {
+   var $selected = $('#lang_select option:selected');
+   var icon = $selected.data('icon');
+   var name = $selected.data('langName') || $selected.text();
+   if (icon != undefined) {
+      $('#lang_control .ui-selectmenu-text').empty().append(render_lang_option(icon, name, true));
+   }
+}
+
+$('#lang_select').selectmenu({
+   create: function(event, ui) {
+      render_compact_lang_flag();
+   },
    change: function(event, ui) {
-      document.cookie = 'lang=' + ui.item.value + '; expires=Fri, 31 Dec 9999 23:59:59 GMT';
+      var new_lang = ui.item.value;
+      document.cookie = 'lang=' + new_lang + '; expires=Fri, 31 Dec 9999 23:59:59 GMT';
       location.reload();
    },
-   width: 140
+   width: 60
 });
+
+var lang_selectmenu = $('#lang_select').selectmenu('instance');
+lang_selectmenu._renderItem = function(ul, item) {
+   var $option = item.element;
+   var icon = $option.data('icon');
+   var name = $option.data('langName') || item.label;
+   return $('<li>').append(
+      $('<div>').addClass('lang-option-row').append(render_lang_option(icon, name, false))
+   ).appendTo(ul);
+};
+
+$('#lang_select').selectmenu('refresh');
+
+render_compact_lang_flag();
 
 $('#themes').selectmenu({
    change: function(event, ui) {
@@ -614,6 +695,7 @@ function toggle_active_column(col) {
    else
       $('.colclose').removeClass('hidden');
    $('#max_width').click();
+   refresh_scrollsync_toggle_visibility();
 }
 
 function load_notes(mod_idx) {

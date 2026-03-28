@@ -6,13 +6,18 @@ $text_sizes = ['10px', '12px', '13px', '14px', '15px', '16px', '17px', '18px', '
 foreach($text_sizes as $key) $text_size_selector .= "<option value='$key'>$key</option>";
 $text_size_selector .= "</select>";
 
-$site_langs = ['en' => 'English', 'fr' => 'français', 'ru' => 'русский', 'ua' => 'український'];
-$site_lang_selector = "<label for='language' title='$LANGUAGE_HELP'>$LANGUAGE</label> <select id='language' title='$LANGUAGE_HELP'>";
+$site_langs = [
+   'en' => ['name' => 'English', 'icon' => 'img/flags/en.svg'],
+   'fr' => ['name' => 'français', 'icon' => 'img/flags/fr.svg'],
+   'ru' => ['name' => 'русский', 'icon' => 'img/flags/ru.svg'],
+   'ua' => ['name' => 'українська', 'icon' => 'img/flags/ua.svg']
+];
+$site_lang_selector = "<div id='lang_control'><select id='lang_select' title='$LANGUAGE_HELP'>";
 foreach($site_langs as $key => $value) {
-   if ($lang == $key) $site_lang_selector .= "<option selected value='$key'>$value</option>";
-   else $site_lang_selector .= "<option value='$key'>$value</option>";
+   $selected = $lang == $key ? " selected" : "";
+   $site_lang_selector .= "<option value='$key' data-icon='".$value['icon']."' data-lang-name='".htmlspecialchars($value['name'], ENT_QUOTES, 'UTF-8')."'$selected>".htmlspecialchars($value['name'], ENT_QUOTES, 'UTF-8')."</option>";
 }
-$site_lang_selector .= "</select>";
+$site_lang_selector .= "</select></div>";
 
 $themes = ['ui-lightness' => 'UI Lightness', 'base' => 'Base', 'black-tie' => 'Black Tie',
            'blitzer' => 'Blitzer', 'cupertino' => 'Cupertino', 'excite-bike' => 'Excite Bike', 'flick' => 'Flick',
@@ -38,6 +43,10 @@ $animations_checkbox .= "<label title='$ENABLE_WIDGET_ANIMATIONS' for='animation
 
 $scrollsync_checkbox = "<input id='scrollsync' type='checkbox' value='1'".($scrollsync == 1 ? " checked" : "").">";
 $scrollsync_checkbox .= "<label title='$TOOLTIP_SCROLLSYNC' for='scrollsync'>$SCROLLSYNC</label><BR>";
+
+$scrollsync_quick_toggles =
+"<a href='javascript:void(0)' class='scrollsync-edge-toggle scrollsync-edge-left' aria-pressed='false' title='$TOOLTIP_SCROLLSYNC'><span class='sync-chain-icon'></span></a>".
+"<a href='javascript:void(0)' class='scrollsync-edge-toggle scrollsync-edge-right' aria-pressed='false' title='$TOOLTIP_SCROLLSYNC'><span class='sync-chain-icon'></span></a>";
 
 $shortcontext_checkbox = "<input type='radio' name='shortcontext' id='shortcontext_par' value='0'".($shortcontext == 0 ? " checked" : "").">";
 $shortcontext_checkbox .= "<label title='$TOOLTIP_PAR_CONTEXT' for='shortcontext_par'>$PAR_CONTEXT</label>  ";
@@ -86,6 +95,7 @@ echo "<div id='tabs'>
       <li><a href='books-" . $lang . ".html' title='$BOOKS_HELP'><span class='ui-icon ui-icon-info'></span> $BOOKS</a></li>
       <li><a href='#tab_contact' title='$ABOUT_HELP'><span class='ui-icon ui-icon-comment'></span> $ABOUT</a></li>
    </ul>
+<div id='tabs_lang_slot'>".$site_lang_selector."</div>
 
 <div id='tab_home'>
 <div id='help' class='hidden ui-widget ui-front ui-widget-content ui-corner-all ui-widget-shadow'>
@@ -179,6 +189,7 @@ echo "<div id='tabs'>
        <span class='ui-icon ui-icon-closethick'></span>
     </a>
     <div class='coltitle coltxttitle' id='col1title'></div>
+   $scrollsync_quick_toggles
   </th>
   <th class='col2 headers txthdr' id='col2hdr' title='$PRESS_CTRL_2'>
     <span class='uxtra'>2</span>
@@ -193,6 +204,7 @@ echo "<div id='tabs'>
        <span class='ui-icon ui-icon-closethick'></span>
     </a>
     <div class='coltitle coltxttitle' id='col2title'></div>
+   $scrollsync_quick_toggles
   </th>
   <th class='col3 headers txthdr' id='col3hdr' title='$PRESS_CTRL_3'>
     <span class='uxtra'>3</span>
@@ -207,6 +219,7 @@ echo "<div id='tabs'>
        <span class='ui-icon ui-icon-closethick'></span>
     </a>
     <div class='coltitle coltxttitle' id='col3title'></div>
+   $scrollsync_quick_toggles
   </th>
   <th class='col4 headers txthdr' id='col4hdr' title='$PRESS_CTRL_4'>
     <span class='uxtra'>4</span>
@@ -221,6 +234,7 @@ echo "<div id='tabs'>
        <span class='ui-icon ui-icon-closethick'></span>
     </a>
     <div class='coltitle coltxttitle' id='col4title'></div>
+        $scrollsync_quick_toggles
   </th>
   <th class='col5 headers' id='col5hdr' title='$PRESS_CTRL_5'>
     <a href='javascript:void(0)' class='colupdown' name='down' title='$SCROLL_DOWN'>
@@ -266,7 +280,7 @@ echo "<div id='tabs'>
 <div id='tab_settings'>
 <fieldset>
 <legend>$SETTINGS</legend>
-<div>$text_size_selector $site_lang_selector $themes_selector $expcpanel_checkbox $tooltips_checkbox $animations_checkbox $scrollsync_checkbox $shortcontext_checkbox</div>
+<div>$text_size_selector $themes_selector $expcpanel_checkbox $tooltips_checkbox $animations_checkbox $scrollsync_checkbox $shortcontext_checkbox</div>
 </fieldset>
 </div>
 
