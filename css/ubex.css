@@ -135,6 +135,11 @@ figure { margin: 2px; }
    background-color: #fff4ae;
 }
 
+.toc-current {
+   background-color: #e6f3ff;
+   font-weight: bold;
+}
+
 @media only screen and (max-width: 900px) {
    #toc_search_results {
       left: 0;

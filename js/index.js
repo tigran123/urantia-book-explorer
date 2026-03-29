@@ -149,6 +149,27 @@ function build_toc_search_index(col) {
    toc_search_index[col] = entries;
 }
 
+function highlight_current_toc_item() {
+   if (!current_paragraph) return;
+   var $toc_container = $('#' + active_column + 'toc');
+   var $toc = $toc_container.find('.toc').first();
+   if ($toc.length === 0) return;
+
+   // Remove current class from all
+   $toc.find('a.toc-current').removeClass('toc-current');
+
+   // Find the link with matching href
+   var $target = $toc.find('a').filter(function() {
+      return $(this).attr('href') === current_paragraph;
+   }).first();
+
+   if ($target.length > 0) {
+      $target.addClass('toc-current');
+      // Expand to the current item
+      $toc.bonsai('expandTo', $target.closest('li'));
+   }
+}
+
 function focus_toc_result(col, href) {
    var $toc_container = $('#' + col + 'toc');
    var $toc = $toc_container.find('.toc').first();
@@ -365,6 +386,7 @@ $('.coltxtsw').on('click', function() {
    $('#max_width').click();
    refresh_scrollsync_toggle_visibility();
    render_toc_search_results();
+   highlight_current_toc_item();
 });
 
 //Параллельная подсветка заголовков колонок и кнопок управления
@@ -434,6 +456,7 @@ $('.coltxt').each(function() {
       toc.bonsai();
       $('#' + col + 'title').html(toc.find('.U' + paper + '_0_1').html());
       build_toc_search_index(col);
+      highlight_current_toc_item();
       if (active_column == col) $(toc_id).removeClass('hidden');
       if (active_column == col) render_toc_search_results();
       if (!$('#tooltips').is(':checked')) { $(document).tooltip('option', 'disabled', true); }
@@ -521,6 +544,7 @@ function SetSearchOptions(queryString){
       toc.bonsai();
       $('#' + col + 'title').html(toc.find('.U' + paper + '_0_1').html());
       build_toc_search_index(col);
+      highlight_current_toc_item();
       if (col == active_column) render_toc_search_results();
       localStorage.setItem(col + 'mod', mod_idx);
       if (!$('#tooltips').is(':checked')) { $(document).tooltip('option', 'disabled', true); }
@@ -597,10 +621,12 @@ $('.toc_container,#search_results,#notes').on('click', 'a', function(e) {
                colpaper_map[сol] = paper;
                $coltxt.scrollTo(href, get_delay());
                $marks.each(function() { $coltxt.mark($(this).text(), mark_opts); });
+               highlight_current_toc_item();
             });
          } else {
             $coltxt.scrollTo(href, get_delay());
             $marks.each(function(idx, el) { $coltxt.mark($(this).text(), mark_opts); });
+            highlight_current_toc_item();
          }
       });
       var colclass = $('.' + active_column);
