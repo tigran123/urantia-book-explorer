@@ -56,6 +56,11 @@ figure { margin: 2px; }
    z-index: 60;
    text-align: left;
    resize: horizontal;
+   min-width: fit-content;
+   min-width: -moz-fit-content;
+   min-width: intrinsic;
+   min-width: max-content;
+   min-width: var(--toc-search-width, 250px);
 }
 
 .toc_search_list {

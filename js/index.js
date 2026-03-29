@@ -1112,3 +1112,23 @@ $.widget('custom.combobox', {
 $('#combobox').combobox();
 
 setTimeout(ContentLoaded,1500);
+
+document.addEventListener('DOMContentLoaded', function() {
+   // Get references to the TOC search input and results container
+   const tocSearch = document.getElementById('toc_search');
+   const tocSearchResults = document.getElementById('toc_search_results');
+
+   // Ensure both elements exist before proceeding
+   if (tocSearch && tocSearchResults) {
+      // Function to update the CSS variable for the TOC search results' width
+      const updateWidth = () => {
+         const width = window.getComputedStyle(tocSearch).width; // Get the current width of the search input
+         tocSearchResults.style.setProperty('--toc-search-width', width); // Update the CSS variable
+      };
+
+      updateWidth(); // Set the initial width on page load
+
+      // Update the width dynamically on window resize
+      window.addEventListener('resize', updateWidth);
+   }
+});

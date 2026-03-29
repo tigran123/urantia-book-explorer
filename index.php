@@ -168,7 +168,7 @@ echo "<div id='tabs'>
     </button>
     <span class='coltitle' id='col0title'>$CONTENTS</span>
       <div id='toc_search_wrap'>
-         <input type='text' id='toc_search' placeholder='Search in TOC' title='Search in table of contents' autocomplete='off'>
+         <input type='text' id='toc_search' placeholder='$SEARCH_IN_TOC' title='$SEARCH_IN_TOC_TITLE' autocomplete='off'>
          <div id='toc_search_results' class='hidden'></div>
       </div>
     <a href='javascript:void(0)' class='colclose' id='col0close' title='$CLOSE_WINDOW'>

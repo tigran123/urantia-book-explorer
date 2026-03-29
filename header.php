@@ -59,7 +59,23 @@ $scrollsync = 0;
 if (isset($_COOKIE['scrollsync']))
    $scrollsync = $_COOKIE['scrollsync'];
 
-require 'msg_' . $lang . '.php';
+switch ($lang) {
+   case 'en':
+      require 'msg_en.php';
+      break;
+   case 'fr':
+      require 'msg_fr.php';
+      break;
+   case 'ru':
+      require 'msg_ru.php';
+      break;
+   case 'ua':
+      require 'msg_ua.php';
+      break;
+   default:
+      require 'msg_en.php';
+      break;
+}
 
 $htmlhead = "<!DOCTYPE html>
 <html lang='eng-US'>
@@ -121,4 +137,3 @@ function is_private_ip($ip) {
 
    return false;
 }
-?>
