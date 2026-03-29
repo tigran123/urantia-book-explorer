@@ -138,6 +138,11 @@ figure { margin: 2px; }
 .toc-current {
    background-color: #e6f3ff;
    font-weight: bold;
+   transition: background-color 4s ease-out;
+}
+
+.toc-current-active {
+   background-color: orange;
 }
 
 @media only screen and (max-width: 900px) {

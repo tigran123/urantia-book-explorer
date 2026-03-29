@@ -156,17 +156,51 @@ function highlight_current_toc_item() {
    if ($toc.length === 0) return;
 
    // Remove current class from all
-   $toc.find('a.toc-current').removeClass('toc-current');
+   $toc.find('a.toc-current, a.toc-current-highlight').removeClass('toc-current toc-current-highlight');
 
    // Find the link with matching href
    var $target = $toc.find('a').filter(function() {
       return $(this).attr('href') === current_paragraph;
    }).first();
 
+   // If not found, try to find the section link
+   if ($target.length === 0) {
+      var match = current_paragraph.match(/\.U(\d{1,3})_(\d{1,2})_/);
+      if (match) {
+         var paper = match[1];
+         var section = match[2];
+         var section_href = '.U' + paper + '_' + section + '_0';
+         $target = $toc.find('a').filter(function() {
+            return $(this).attr('href') === section_href;
+         }).first();
+      }
+   }
+
    if ($target.length > 0) {
       $target.addClass('toc-current');
+      $target.addClass('toc-current-active');
       // Expand to the current item
       $toc.bonsai('expandTo', $target.closest('li'));
+      // Scroll to the paper level instead of the target
+      var match = current_paragraph.match(/\.U(\d{1,3})_/);
+      if (match) {
+         var paper = match[1];
+         var paper_href = '.U' + paper + '_0_1';
+         var $paper_target = $toc.find('a').filter(function() {
+            return $(this).attr('href') === paper_href;
+         }).first();
+         if ($paper_target.length > 0) {
+            $toc_container.scrollTo($paper_target, get_delay());
+         } else {
+            $toc_container.scrollTo($target, get_delay());
+         }
+      } else {
+         $toc_container.scrollTo($target, get_delay());
+      }
+      // After a delay, remove active class to start transition
+      setTimeout(function() {
+         $target.removeClass('toc-current-active');
+      }, 1000);
    }
 }
 
