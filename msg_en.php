@@ -112,4 +112,6 @@ $LANGUAGE_HELP = 'Select the interface language';
 $TEXT_SIZE_HELP = 'Select the text font size';
 $EXPCPANEL = 'Explorer Control Panel';
 $GOOGLE_TAB_ID = '655353357';
+$SEARCH_IN_TOC = 'Search in TOC';
+$SEARCH_IN_TOC_TITLE = 'Search in table of contents';
 ?>

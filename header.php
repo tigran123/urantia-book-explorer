@@ -39,9 +39,13 @@ $shortcontext_lenght = 40;
    if (isset($_COOKIE['shortcontext_lenght']))
       $shortcontext_lenght = $_COOKIE['shortcontext_lenght'];
 
-$tooltips = 0;
+$tooltips = 1;
 if (isset($_COOKIE['tooltips']))
    $tooltips = $_COOKIE['tooltips'];
+else {
+   $tooltips_expire = (int)(time() + 3600*24*365*100); // expire in 100 years
+   setcookie('tooltips', '1', $tooltips_expire);
+}
 
 $animations = 1;
 if (isset($_COOKIE['animations']))
@@ -55,7 +59,23 @@ $scrollsync = 0;
 if (isset($_COOKIE['scrollsync']))
    $scrollsync = $_COOKIE['scrollsync'];
 
-require 'msg_' . $lang . '.php';
+switch ($lang) {
+   case 'en':
+      require 'msg_en.php';
+      break;
+   case 'fr':
+      require 'msg_fr.php';
+      break;
+   case 'ru':
+      require 'msg_ru.php';
+      break;
+   case 'ua':
+      require 'msg_ua.php';
+      break;
+   default:
+      require 'msg_en.php';
+      break;
+}
 
 $htmlhead = "<!DOCTYPE html>
 <html lang='eng-US'>
@@ -117,4 +137,3 @@ function is_private_ip($ip) {
 
    return false;
 }
-?>

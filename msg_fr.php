@@ -111,5 +111,7 @@ $THEME_HELP = 'Thème visuel pour l’application';
 $LANGUAGE_HELP = 'Sélectionner la langue de l’interface';
 $TEXT_SIZE_HELP = 'Sélectionner la taille de la police de caractères du texte';
 $EXPCPANEL = 'Réglages de votre écran';
+$SEARCH_IN_TOC = 'Rechercher dans le sommaire';
+$SEARCH_IN_TOC_TITLE = 'Rechercher dans la table des matières';
 $GOOGLE_TAB_ID = '655353357';
 ?>
