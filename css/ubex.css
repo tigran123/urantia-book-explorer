@@ -378,6 +378,13 @@ legend { font-weight: bold; }
 #lang_select-menu .lang-option-row {
    display: flex;
    align-items: center;
+   gap: 10px;
+}
+
+#lang_select-menu .lang-option {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
 }
 
 #lang_select-menu .lang-option-name {
@@ -386,11 +393,26 @@ legend { font-weight: bold; }
 
 #lang_select-menu {
    min-width: 190px !important;
+   max-width: calc(100vw - 16px);
+   box-sizing: border-box;
+   overflow-x: hidden;
+   overflow-y: auto;
+   border-radius: 6px;
+   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
 }
 
 #lang_select-menu .ui-menu-item-wrapper {
-   font-size: 13px;
+   font-size: 14px;
+   padding: 8px 12px;
    white-space: nowrap;
+   border-radius: 4px;
+}
+
+#lang_select-menu .ui-state-active,
+#lang_select-menu .ui-menu-item-wrapper.ui-state-active {
+   border: 0;
+   background: #e8f2fb;
+   color: #1b1b1b;
 }
 
 @media only screen and (max-width: 960px) {

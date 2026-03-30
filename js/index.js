@@ -755,24 +755,92 @@ function render_compact_lang_flag() {
    var $selected = $('#lang_select option:selected');
    var icon = $selected.data('icon');
    var name = $selected.data('langName') || $selected.text();
-   if (icon != undefined) {
+   if (icon) {
       $('#lang_control .ui-selectmenu-text').empty().append(render_lang_option(icon, name, true));
+   } else {
+      console.error('Icon data is missing for the selected language.');
    }
+}
+
+function align_lang_menu_to_button() {
+   var $button = $('#lang_control .ui-selectmenu-button');
+   var $menu_list = $('#lang_select-menu');
+   var $menu_wrapper = $menu_list.parent('.ui-selectmenu-menu');
+   if ($button.length === 0 || $menu_list.length === 0 || $menu_wrapper.length === 0) {
+      return;
+   }
+
+   var viewport_width = $(window).width();
+   var gutter = 8;
+
+   $menu_wrapper.css('width', 'auto');
+   $menu_list.css('width', 'auto');
+
+   var content_width = Math.ceil($menu_list.outerWidth());
+   var min_width = Math.max(190, Math.ceil($button.outerWidth()));
+   var max_width = Math.max(min_width, viewport_width - gutter * 2);
+   var menu_width = Math.min(Math.max(content_width, min_width), max_width);
+
+   var button_offset = $button.offset();
+   if (button_offset == undefined) {
+      return;
+   }
+   var button_right = button_offset.left + $button.outerWidth();
+   var menu_left = Math.round(button_right - menu_width);
+
+   menu_left = Math.max(gutter, Math.min(menu_left, viewport_width - menu_width - gutter));
+
+   $menu_wrapper.css({
+      width: menu_width + 'px',
+      left: menu_left + 'px'
+   });
+   $menu_list.css({
+      width: '100%',
+      maxWidth: '100%'
+   });
 }
 
 $('#lang_select').selectmenu({
    create: function(event, ui) {
       render_compact_lang_flag();
    },
+   open: function(event, ui) {
+      align_lang_menu_to_button();
+   },
+   select: function(event, ui) {
+      setTimeout(render_compact_lang_flag, 0);
+   },
+   close: function(event, ui) {
+      setTimeout(render_compact_lang_flag, 0);
+   },
    change: function(event, ui) {
       var new_lang = ui.item.value;
       document.cookie = 'lang=' + new_lang + '; expires=Fri, 31 Dec 9999 23:59:59 GMT';
+      render_compact_lang_flag();
       location.reload();
    },
-   width: 60
+   width: 60,
+   position: {
+      my: 'right top',
+      at: 'right bottom',
+      collision: 'fit'
+   }
 });
 
 var lang_selectmenu = $('#lang_select').selectmenu('instance');
+lang_selectmenu._renderButtonItem = function(item) {
+   var $option = item.element || $('#lang_select option:selected');
+   var icon = $option.data('icon');
+   var name = $option.data('langName') || item.label || $option.text();
+   var $content = $('<span>').addClass('ui-selectmenu-text');
+   if (icon) {
+      $content.append(render_lang_option(icon, name, true));
+   } else {
+      $content.text(name);
+   }
+   return $content;
+};
+
 lang_selectmenu._renderItem = function(ul, item) {
    var $option = item.element;
    var icon = $option.data('icon');
@@ -785,6 +853,13 @@ lang_selectmenu._renderItem = function(ul, item) {
 $('#lang_select').selectmenu('refresh');
 
 render_compact_lang_flag();
+
+$(window).on('resize', function() {
+   var $menu_wrapper = $('#lang_select-menu').parent('.ui-selectmenu-menu');
+   if ($menu_wrapper.is(':visible')) {
+      align_lang_menu_to_button();
+   }
+});
 
 $('#themes').selectmenu({
    change: function(event, ui) {
