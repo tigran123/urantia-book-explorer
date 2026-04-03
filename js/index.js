@@ -1,4 +1,9 @@
 if (getCookie('expcpanel') == '0') $('#explorer_control').addClass('hidden');
+
+function is_toc_autoexpand_enabled() {
+   return $('#toc_autoexpand').is(':checked');
+}
+
 var active_column = localStorage.getItem("active_column");
 var current_paragraph = localStorage.getItem("current_paragraph") || '.U0_0_1'; // TODO: 20200815 Al
 if (active_column == undefined) {
@@ -165,20 +170,38 @@ function get_effective_paragraph(col) {
    return col_paragraph[col] || current_paragraph || null;
 }
 
-function highlight_current_toc_item() {
+// Cache for last highlighted TOC element per column, to avoid full DOM scan on removal
+var _toc_current_cache = {};
+
+function _is_parent_expanded($li) {
+   var dominated = true;
+   $li.parents('li').each(function() {
+      if (!$(this).hasClass('expanded')) { dominated = false; return false; }
+   });
+   return dominated;
+}
+
+function _highlight_toc_item_sync(options) {
+   options = options || {};
+   var auto_expand = is_toc_autoexpand_enabled();
+   var should_expand = typeof options.expand === 'boolean' ? options.expand : auto_expand;
+   var should_scroll = typeof options.scroll === 'boolean' ? options.scroll : auto_expand;
    var para = get_effective_paragraph(active_column);
    if (!para) return;
    var $toc_container = $('#' + active_column + 'toc');
    var $toc = $toc_container.find('.toc').first();
    if ($toc.length === 0) return;
 
-   // Remove current class from all
-   $toc.find('a.toc-current, a.toc-current-highlight').removeClass('toc-current toc-current-highlight');
+   // Remove previous highlight using cache instead of full DOM scan
+   var $prev = _toc_current_cache[active_column];
+   if ($prev && $prev.length > 0) {
+      $prev.removeClass('toc-current toc-current-highlight toc-current-active');
+   }
 
-   // Find the link with matching href
+   // Find the link with matching href (cascading: paragraph → section → paper)
    var $target = toc_find_by_href($toc, para);
+   var paper_href = null;
 
-   // If not found, try to find the section link
    if ($target.length === 0) {
       var match = para.match(/\.U(\d{1,3})_(\d{1,2})_/);
       if (match) {
@@ -187,34 +210,55 @@ function highlight_current_toc_item() {
       }
    }
 
-   // If still not found, fall back to the paper title link
    if ($target.length === 0) {
       var match = para.match(/\.U(\d{1,3})_/);
       if (match) {
-         var paper_href = '.U' + match[1] + '_0_1';
+         paper_href = '.U' + match[1] + '_0_1';
          $target = toc_find_by_href($toc, paper_href);
       }
    }
 
    if ($target.length > 0) {
-      $target.addClass('toc-current');
-      $target.addClass('toc-current-active');
-      // Expand to the current item
-      $toc.bonsai('expandTo', $target.closest('li'));
-      // Scroll to the paper level instead of the target
-      var match = para.match(/\.U(\d{1,3})_/);
-      if (match) {
-         var paper_href = '.U' + match[1] + '_0_1';
-         var $paper_target = toc_find_by_href($toc, paper_href);
-         $toc_container.scrollTo($paper_target.length > 0 ? $paper_target : $target, 0);
-      } else {
-         $toc_container.scrollTo($target, 0);
+      _toc_current_cache[active_column] = $target;
+      $target.addClass('toc-current toc-current-active');
+
+      // Only call bonsai expandTo if parents are not already expanded
+      var $li = $target.closest('li');
+      if (should_expand && !_is_parent_expanded($li)) {
+         $toc.bonsai('expandTo', $li);
       }
-      // After a delay, remove active class to start transition
+
+      // Scroll to paper level (reuse paper_href if already computed)
+      if (should_scroll) {
+         if (!paper_href) {
+            var match = para.match(/\.U(\d{1,3})_/);
+            if (match) paper_href = '.U' + match[1] + '_0_1';
+         }
+         if (paper_href) {
+            var $paper_target = toc_find_by_href($toc, paper_href);
+            $toc_container.scrollTo($paper_target.length > 0 ? $paper_target : $target, 0);
+         } else {
+            $toc_container.scrollTo($target, 0);
+         }
+      }
+
       setTimeout(function() {
          $target.removeClass('toc-current-active');
       }, 1000);
+   } else {
+      _toc_current_cache[active_column] = null;
    }
+}
+
+var _highlight_raf_id = 0;
+
+function highlight_current_toc_item(options) {
+   // Debounce via requestAnimationFrame — only run once per frame
+   if (_highlight_raf_id) cancelAnimationFrame(_highlight_raf_id);
+   _highlight_raf_id = requestAnimationFrame(function() {
+      _highlight_raf_id = 0;
+      _highlight_toc_item_sync(options);
+   });
 }
 
 function focus_toc_result(col, href) {
@@ -225,7 +269,10 @@ function focus_toc_result(col, href) {
    var $target = toc_find_by_href($toc, href);
    if ($target.length === 0) return;
 
-   $toc.bonsai('expandTo', $target.closest('li'));
+   var $li = $target.closest('li');
+   if (!_is_parent_expanded($li)) {
+      $toc.bonsai('expandTo', $li);
+   }
    $toc.find('a.toc-search-focus').removeClass('toc-search-focus');
    $target.addClass('toc-search-focus');
    setTimeout(function() { $target.removeClass('toc-search-focus'); }, 1600);
@@ -415,11 +462,15 @@ function coltxtsw(name) { return $('#' + name + 'rad'); }
 $('.coltxtsw').on('click', function() {
    var col = $(this).attr('id').replace('rad','');
    if (col == active_column) return;
+   var $col_block = $('.' + col);
+   var was_hidden = $col_block.hasClass('hidden');
    $('#' + active_column + 'toc').addClass('hidden');
    coltxtsw(active_column).removeAttr('style');
-   $('.' + col).removeClass('hidden');
-   $('.colclose').removeClass('hidden');
-   localStorage.setItem(col, 1);
+   if (was_hidden) {
+      $col_block.removeClass('hidden');
+      $('.colclose').removeClass('hidden');
+      localStorage.setItem(col, 1);
+   }
    active_column = col;
    col_paragraph[col] = current_paragraph;
    localStorage.setItem("active_column", active_column);
@@ -429,9 +480,12 @@ $('.coltxtsw').on('click', function() {
    $('.txthdr').css('border', 'solid darkgrey 2px');
    $('#' + col + 'hdr').css('border', 'solid darkblue 2px');
    $(this).css('border', 'solid darkblue 2px');
-   $('#max_width').click();
-   refresh_scrollsync_toggle_visibility();
-   render_toc_search_results();
+   if (was_hidden) {
+      $('#max_width').click();
+      refresh_scrollsync_toggle_visibility();
+   }
+   if (is_toc_search_active()) render_toc_search_results();
+   // Column switch respects the user setting for TOC auto-expand.
    highlight_current_toc_item();
 });
 
@@ -631,6 +685,12 @@ $('#animations').change(function() {
    document.cookie = 'animations=' + ($(this).is(':checked') ? 1 : 0) + '; expires=Fri, 31 Dec 9999 23:59:59 GMT';
 });
 
+$('#toc_autoexpand').change(function() {
+   document.cookie = 'toc_autoexpand=' + ($(this).is(':checked') ? 1 : 0) + '; expires=Fri, 31 Dec 9999 23:59:59 GMT';
+   // Re-apply highlight immediately so TOC follows the new setting.
+   highlight_current_toc_item();
+});
+
 $('#shortcontext_lenght').change(function() {
    document.cookie = 'shortcontext_lenght=' + parseInt($(this).val()) + '; expires=Fri, 31 Dec 9999 23:59:59 GMT';
 });
@@ -650,7 +710,10 @@ $('.toc_container,#search_results,#notes').on('click', 'a', function(e) {
    col_paragraph[active_column] = href;
    localStorage.setItem("current_paragraph", current_paragraph);
    var fnpat = /U\d{1,3}_\d{1,2}_\d{1,3}_\d+/;
-   if (fnpat.exec(href)) $('#notes').scrollTo(href, get_delay());
+   if (fnpat.exec(href)) {
+      var mod_idx = $('#' + active_column + 'mod').val();
+      load_notes(mod_idx, function() { $('#notes').scrollTo(href, get_delay()); }, true);
+   }
    else {
       var paper = href.replace(/.U([0-9][0-9]*)_.*_.*/,'$1');
       var $marks = $(this).parent().find('mark');
@@ -709,7 +772,10 @@ $('.coltxt').on('click', 'a', function(e) {
    col_paragraph[active_column] = href;
    localStorage.setItem("current_paragraph", current_paragraph);
    var fnpat = /U\d{1,3}_\d{1,2}_\d{1,3}_\d+/;
-   if (fnpat.exec(href)) $('#notes').scrollTo(href, get_delay());
+   if (fnpat.exec(href)) {
+      var mod_idx = $('#' + active_column + 'mod').val();
+      load_notes(mod_idx, function() { $('#notes').scrollTo(href, get_delay()); }, true);
+   }
    else {
       var this_column = e.delegateTarget;
       $('.coltxt').not(this_column).each(function() {
@@ -1107,15 +1173,40 @@ function toggle_active_column(col) {
    $('#max_width').click();
    refresh_scrollsync_toggle_visibility();
    render_toc_search_results();
+
+   // Lazy-load notes when notes column becomes visible.
+   if (col == 'col6' && !$('#col6hdr').hasClass('hidden') && active_column) {
+      var active_mod_idx = $('#' + active_column + 'mod').val();
+      load_notes(active_mod_idx, null, true);
+   }
 }
 
-function load_notes(mod_idx) {
+var _loaded_notes_mod_idx = null;
+
+function load_notes(mod_idx, callback, force_load) {
+   var force = !!force_load;
+   var notes_hidden = $('#col6hdr').hasClass('hidden');
+
+   // Skip heavy notes updates while notes column is hidden unless explicitly forced.
+   if (notes_hidden && !force) {
+      if (typeof callback === 'function') callback();
+      return;
+   }
+
+   // Reuse already loaded notes for this text.
+   if (_loaded_notes_mod_idx === String(mod_idx) && $('#notes').children().length > 0) {
+      if (typeof callback === 'function') callback();
+      return;
+   }
+
    $('#notes').load('text/' + mod_idx + '/notes.html', function(text, status) {
       if (status === 'success') {
+         _loaded_notes_mod_idx = String(mod_idx);
          var i, n=0;
          for (i=0; i < text.length; i++) if (text[i] == '\n') n++;
          $('#notes_total').html('(' + n + ')');
       }
+      if (typeof callback === 'function') callback();
    });
 }
 

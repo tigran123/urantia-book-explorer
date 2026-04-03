@@ -44,6 +44,9 @@ $animations_checkbox .= "<label title='$ENABLE_WIDGET_ANIMATIONS' for='animation
 $scrollsync_checkbox = "<input id='scrollsync' type='checkbox' value='1'".($scrollsync == 1 ? " checked" : "").">";
 $scrollsync_checkbox .= "<label title='$TOOLTIP_SCROLLSYNC' for='scrollsync'>$SCROLLSYNC</label><BR>";
 
+$toc_autoexpand_checkbox = "<input id='toc_autoexpand' type='checkbox' value='1'".($toc_autoexpand == 1 ? " checked" : "").">";
+$toc_autoexpand_checkbox .= "<label title='$TOOLTIP_TOC_AUTOEXPAND' for='toc_autoexpand'>$TOC_AUTOEXPAND</label><BR>";
+
 $scrollsync_quick_toggles =
 "<a href='javascript:void(0)' class='scrollsync-edge-toggle scrollsync-edge-left' aria-pressed='false' title='$TOOLTIP_SCROLLSYNC'><span class='sync-chain-icon'></span></a>".
 "<a href='javascript:void(0)' class='scrollsync-edge-toggle scrollsync-edge-right' aria-pressed='false' title='$TOOLTIP_SCROLLSYNC'><span class='sync-chain-icon'></span></a>";
@@ -279,7 +282,7 @@ echo "<div id='tabs'>
 <div id='tab_settings'>
 <fieldset>
 <legend>$SETTINGS</legend>
-<div>$text_size_selector $themes_selector $expcpanel_checkbox $tooltips_checkbox $animations_checkbox $scrollsync_checkbox $shortcontext_checkbox</div>
+<div>$text_size_selector $themes_selector $expcpanel_checkbox $tooltips_checkbox $animations_checkbox $scrollsync_checkbox $toc_autoexpand_checkbox $shortcontext_checkbox</div>
 </fieldset>
 </div>
 

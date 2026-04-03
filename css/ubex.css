@@ -137,7 +137,8 @@ figure { margin: 2px; }
 
 .toc-current {
    background-color: #e6f3ff;
-   font-weight: bold;
+   color: #003366;
+   border-left: 3px solid #0066cc;
    transition: background-color 4s ease-out;
 }
 

@@ -59,6 +59,10 @@ $scrollsync = 0;
 if (isset($_COOKIE['scrollsync']))
    $scrollsync = $_COOKIE['scrollsync'];
 
+$toc_autoexpand = 1;
+if (isset($_COOKIE['toc_autoexpand']))
+   $toc_autoexpand = $_COOKIE['toc_autoexpand'];
+
 switch ($lang) {
    case 'en':
       require 'msg_en.php';
