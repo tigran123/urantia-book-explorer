@@ -10,7 +10,7 @@ if (isset($text)) {
    $ic           = isset($_GET['ic']) ?  $_GET['ic'] : 1;
    $text         = str_i($text,$ic);//было только в режиме search_all
    $search_part  = isset($_GET['search_part'])  ?  $_GET['search_part']  : 0;
-   $search_range = isset($_GET['search_range']) ?  $_GET['search_range'] : 0;
+   $search_range = 0; // Глобальный поиск выполняется только по тексту документов.
    $time_start   = microtime(true);
    list($i_min, $i_max) = init_vars($search_part);
 }

@@ -21,6 +21,139 @@ figure { margin: 2px; }
    width: 250px;
 }
 
+#col0title {
+   display: block;
+   margin: 0 34px 6px 28px;
+   text-align: center;
+}
+
+#toc_search_wrap {
+   position: relative;
+   margin: 0 34px 8px 28px;
+}
+
+#toc_search {
+   width: 100%;
+   height: 22px;
+   margin: 0;
+   padding: 1px 6px;
+   box-sizing: border-box;
+}
+
+#toc_search_results {
+   position: absolute;
+   top: calc(100% + 2px);
+   left: 0;
+   right: -88px;
+   max-width: 560px;
+   max-height: min(62vh, 520px);
+   overflow-y: auto;
+   overflow-x: auto;
+   background: #fff;
+   border: 1px solid #8ea8bd;
+   border-radius: 2px;
+   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+   z-index: 60;
+   text-align: left;
+   resize: horizontal;
+   min-width: fit-content;
+   min-width: -moz-fit-content;
+   min-width: intrinsic;
+   min-width: max-content;
+   min-width: var(--toc-search-width, 250px);
+}
+
+.toc_search_list {
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.toc_search_item {
+   margin: 0;
+   border-bottom: 1px solid #e7edf2;
+}
+
+.toc_search_item:last-child {
+   border-bottom: none;
+}
+
+.toc_search_link {
+   display: block;
+   padding: 5px 7px;
+   color: #222;
+}
+
+.toc_search_link:hover,
+.toc_search_link:focus {
+   background: #eef6ff;
+   color: #222;
+}
+
+.toc_search_main {
+   display: flex;
+   gap: 6px;
+   align-items: baseline;
+}
+
+.toc_search_number {
+   font-weight: bold;
+   color: #334c60;
+   white-space: nowrap;
+}
+
+.toc_search_title {
+   flex: 1 1 auto;
+}
+
+.toc_search_meta,
+.toc_search_context {
+   font-size: 12px;
+   color: #5e6f7d;
+   margin-top: 2px;
+}
+
+.toc_search_context {
+   font-size: 11px;
+   line-height: 1.25;
+   font-style: italic;
+}
+
+.toc_search_empty,
+.toc_search_more {
+   padding: 7px;
+   color: #5e6f7d;
+   font-size: 12px;
+}
+
+.toc_search_hit {
+   background: #fff3a5;
+   padding: 0 1px;
+}
+
+.toc-search-focus {
+   background-color: #fff4ae;
+}
+
+.toc-current {
+   background-color: #e6f3ff;
+   color: #003366;
+   border-left: 3px solid #0066cc;
+   transition: background-color 4s ease-out;
+}
+
+.toc-current-active {
+   background-color: orange;
+}
+
+@media only screen and (max-width: 900px) {
+   #toc_search_results {
+      left: 0;
+      right: 0;
+      max-width: none;
+   }
+}
+
 .key { font-weight: bold; color: red; }
 .hit { font-family: 'Arial Narrow', Arial; color: red; }
 
@@ -73,6 +206,102 @@ legend { font-weight: bold; }
 .col5,#col5rad { color: black; background: #e6fccc; }
 .col6,#col6rad { color: black; background: #f0f0bb; }
 
+.scrollsync-edge-toggle {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   position: absolute;
+   bottom: 2px;
+   text-decoration: none;
+   border: none;
+   background: transparent;
+   color: #666;
+   line-height: 1;
+   height: 16px;
+   cursor: pointer;
+   padding: 0;
+   opacity: 0.58;
+   transition: color 0.18s ease, opacity 0.18s ease, transform 0.12s ease;
+}
+
+.scrollsync-edge-toggle.hidden {
+   display: none !important;
+}
+
+.scrollsync-edge-right {
+   right: 3px;
+}
+
+.scrollsync-edge-left {
+   left: 3px;
+}
+
+.scrollsync-edge-toggle.sync-off {
+   color: #8b8b8b;
+   opacity: 0.45;
+}
+
+.scrollsync-edge-toggle.sync-on {
+   color: #1f6b37;
+   opacity: 1;
+}
+
+.txthdr .scrollsync-edge-toggle.sync-off,
+.txthdr .scrollsync-edge-toggle.sync-off:hover,
+.txthdr .scrollsync-edge-toggle.sync-off:focus {
+   color: #8b8b8b !important;
+   opacity: 0.45 !important;
+}
+
+.txthdr .scrollsync-edge-toggle.sync-on,
+.txthdr .scrollsync-edge-toggle.sync-on:hover,
+.txthdr .scrollsync-edge-toggle.sync-on:focus {
+   color: #1f6b37 !important;
+   opacity: 1 !important;
+}
+
+.scrollsync-edge-toggle:focus,
+.scrollsync-edge-toggle:hover {
+   text-decoration: none;
+   outline: none;
+}
+
+.scrollsync-edge-toggle:active {
+   transform: scale(0.92);
+}
+
+.scrollsync-edge-toggle {
+   width: 16px;
+}
+
+.sync-chain-icon {
+   position: relative;
+   width: 14px;
+   height: 10px;
+   display: inline-block;
+}
+
+.sync-chain-icon:before,
+.sync-chain-icon:after {
+   content: '';
+   position: absolute;
+   width: 7px;
+   height: 5px;
+   border: 2px solid currentColor;
+   border-radius: 5px;
+   top: 1px;
+   transform: rotate(-28deg);
+   box-sizing: border-box;
+}
+
+.sync-chain-icon:before {
+   left: 0;
+}
+
+.sync-chain-icon:after {
+   right: 0;
+}
+
 .colclose {
    position: absolute;
    right: 4px;
@@ -96,6 +325,111 @@ legend { font-weight: bold; }
 }
 
 .container div { float: left; }
+
+#tabs {
+   position: relative;
+}
+
+#tabs_top {
+   padding-right: 270px;
+}
+
+#tabs_lang_slot {
+   position: absolute;
+   right: 10px;
+   top: 7px;
+   z-index: 10;
+}
+
+#lang_control {
+   display: flex;
+   align-items: center;
+   white-space: nowrap;
+}
+
+#lang_control .ui-selectmenu-button {
+   font-size: 12px;
+   min-width: 60px;
+}
+
+#lang_control .ui-selectmenu-text {
+   text-align: center;
+   line-height: 1.2;
+}
+
+#lang_control .lang-option {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+}
+
+#lang_control .lang-option-icon {
+   width: 24px;
+   height: 16px;
+   display: block;
+   border: 1px solid #888;
+   border-radius: 2px;
+   box-sizing: border-box;
+}
+
+#lang_control .ui-selectmenu-text .lang-option {
+   justify-content: center;
+}
+
+#lang_select-menu .lang-option-row {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+}
+
+#lang_select-menu .lang-option {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+}
+
+#lang_select-menu .lang-option-name {
+   white-space: nowrap;
+}
+
+#lang_select-menu {
+   min-width: 190px !important;
+   max-width: calc(100vw - 16px);
+   box-sizing: border-box;
+   overflow-x: hidden;
+   overflow-y: auto;
+   border-radius: 6px;
+   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+
+#lang_select-menu .ui-menu-item-wrapper {
+   font-size: 14px;
+   padding: 8px 12px;
+   white-space: nowrap;
+   border-radius: 4px;
+}
+
+#lang_select-menu .ui-state-active,
+#lang_select-menu .ui-menu-item-wrapper.ui-state-active {
+   border: 0;
+   background: #e8f2fb;
+   color: #1b1b1b;
+}
+
+@media only screen and (max-width: 960px) {
+   #tabs_top {
+      padding-right: 0;
+   }
+
+   #tabs_lang_slot {
+      position: static;
+      padding: 6px 8px 0 8px;
+   }
+
+   #lang_control {
+      justify-content: flex-end;
+   }
+}
 
 .coltxt,#search_results,#notes {
    overflow-y: scroll;

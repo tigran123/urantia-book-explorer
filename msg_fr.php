@@ -101,6 +101,8 @@ $NOTES = 'NOTES';
 $SEARCH_RESULTS = 'RÉSULTATS DE LA RECHERCHE';
 $TOOLTIP_SCROLLSYNC = 'Activer la synchronisation du défilement des colonnes de texte parallèles';
 $SCROLLSYNC = 'Synchronisation du défilement';
+$TOOLTIP_TOC_AUTOEXPAND = 'Développer automatiquement le sommaire jusqu’au chapitre actuel';
+$TOC_AUTOEXPAND = 'Développement automatique du Sommaire';
 $TOOLTIP_SHORTCONTEXT = 'Restreindre le contexte du résultat de la recherche à un nombre donné de caractères';
 $SHORTCONTEXT = 'Longueur du contexte des résultats de recherche (caractères)';
 $TOOLTIP_SENT_CONTEXT = 'Résultats de recherche dans le contexte d’une phrase au lieu d’un paragraphe complet';
@@ -111,5 +113,7 @@ $THEME_HELP = 'Thème visuel pour l’application';
 $LANGUAGE_HELP = 'Sélectionner la langue de l’interface';
 $TEXT_SIZE_HELP = 'Sélectionner la taille de la police de caractères du texte';
 $EXPCPANEL = 'Réglages de votre écran';
+$SEARCH_IN_TOC = 'Rechercher dans le sommaire';
+$SEARCH_IN_TOC_TITLE = 'Rechercher dans la table des matières';
 $GOOGLE_TAB_ID = '655353357';
 ?>

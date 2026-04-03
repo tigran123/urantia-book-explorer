@@ -101,6 +101,8 @@ $NOTES = 'NOTES';
 $SEARCH_RESULTS = 'SEARCH RESULTS';
 $TOOLTIP_SCROLLSYNC = 'Enable scroll synchronization of parallel text columns';
 $SCROLLSYNC = 'Scroll sync';
+$TOOLTIP_TOC_AUTOEXPAND = 'Automatically expand the table of contents to the current chapter';
+$TOC_AUTOEXPAND = 'TOC Auto-expand';
 $TOOLTIP_SHORTCONTEXT = 'Restrict search result context to given number of characters';
 $SHORTCONTEXT = 'Search results context length (characters)';
 $TOOLTIP_SENT_CONTEXT = 'Search results in the context of one sentence instead of a full paragraph';
@@ -112,4 +114,6 @@ $LANGUAGE_HELP = 'Select the interface language';
 $TEXT_SIZE_HELP = 'Select the text font size';
 $EXPCPANEL = 'Explorer Control Panel';
 $GOOGLE_TAB_ID = '655353357';
+$SEARCH_IN_TOC = 'Search in TOC';
+$SEARCH_IN_TOC_TITLE = 'Search in table of contents';
 ?>
